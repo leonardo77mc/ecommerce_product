@@ -1,11 +1,32 @@
 package com.ecommerce.application.dto.responses;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@Schema(description = "#{messageSource.getMessage('schema.product.response.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}")
 public class ProductResponse {
+    
+    @Schema(description = "#{messageSource.getMessage('field.product.id.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+            example = "1")
     private Long id;
+    
+    @Schema(description = "#{messageSource.getMessage('field.product.name.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+            example = "#{messageSource.getMessage('example.product.name', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}")
     private String name;
+    
+    @Schema(description = "#{messageSource.getMessage('field.product.description.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+            example = "#{messageSource.getMessage('example.product.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}")
     private String description;
+    
+    @Schema(description = "#{messageSource.getMessage('field.product.price.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+            example = "#{messageSource.getMessage('example.product.price', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}")
     private Double price;
+    
+    @Schema(description = "#{messageSource.getMessage('field.product.stock.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+            example = "#{messageSource.getMessage('example.product.stock', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}")
     private Integer stock;
+    
+    @Schema(description = "#{messageSource.getMessage('field.product.category.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+            example = "#{messageSource.getMessage('example.product.category', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}")
     private String category;
 
     public ProductResponse() {}

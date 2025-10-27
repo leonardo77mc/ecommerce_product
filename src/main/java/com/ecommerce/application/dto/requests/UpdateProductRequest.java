@@ -1,18 +1,32 @@
 package com.ecommerce.application.dto.requests;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.Positive;
 
+@Schema(description = "#{messageSource.getMessage('schema.update.request.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}")
 public class UpdateProductRequest {
+    
+    @Schema(description = "#{messageSource.getMessage('field.update.name.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+            example = "#{messageSource.getMessage('example.update.name', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}")
     private String name;
+    
+    @Schema(description = "#{messageSource.getMessage('field.update.description.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+            example = "#{messageSource.getMessage('example.update.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}")
     private String description;
     
-    @Positive(message = "El precio debe ser un valor positivo")
+    @Schema(description = "#{messageSource.getMessage('field.update.price.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+            example = "#{messageSource.getMessage('example.update.price', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}")
+    @Positive(message = "{validation.product.price.positive}")
     private Double price;
     
-    @Min(value = 0, message = "El stock no puede ser un valor negativo")
+    @Schema(description = "#{messageSource.getMessage('field.update.stock.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+            example = "#{messageSource.getMessage('example.update.stock', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}")
+    @Min(value = 0, message = "{validation.product.stock.min}")
     private Integer stock;
     
+    @Schema(description = "#{messageSource.getMessage('field.update.category.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+            example = "#{messageSource.getMessage('example.update.category', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}")
     private String category;
 
     public String getName() { return name; }

@@ -3,19 +3,21 @@ package com.ecommerce.interfaces.http;
 import com.ecommerce.application.dto.responses.ProductResponse;
 import com.ecommerce.application.usecase.CreateProductCommand;
 import com.ecommerce.application.usecase.CreateProductHandler;
+import com.ecommerce.application.usecase.UpdateProductCommand;
+import com.ecommerce.application.usecase.UpdateProductHandler;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.context.MessageSource;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
-
-import java.math.BigDecimal;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(ProductController.class)
@@ -27,8 +29,14 @@ class ProductControllerTest {
     @Autowired
     private ObjectMapper objectMapper;
 
-    @MockBean
+    @MockitoBean
     private CreateProductHandler createProductHandler;
+
+    @MockitoBean
+    private UpdateProductHandler updateProductHandler;
+
+    @MockitoBean
+    private MessageSource messageSource;
 
     @Test
     void shouldCreateProductSuccessfully() throws Exception {
@@ -47,7 +55,7 @@ class ProductControllerTest {
                 1L,
                 "Gaming Mouse",
                 "Mouse para gaming de alta precisión",
-                new BigDecimal("89.99"),
+                89.99,
                 50,
                 "Gaming"
         );
@@ -205,7 +213,7 @@ class ProductControllerTest {
                 2L,
                 "Producto Sin Stock",
                 "Producto temporalmente sin stock",
-                new BigDecimal("25.99"),
+                25.99,
                 0,
                 "General"
         );
@@ -259,7 +267,7 @@ class ProductControllerTest {
         mockMvc.perform(post("/api/products")
                         .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                         .content(requestBody))
-                .andExpect(status().isUnsupportedMediaType());
+                .andExpect(status().isBadRequest());
     }
 
     @Test
@@ -302,7 +310,7 @@ class ProductControllerTest {
                 3L,
                 "Producto Mínimo",
                 "Descripción mínima",
-                new BigDecimal("0.01"),
+                0.01,
                 1,
                 "Test"
         );
@@ -317,5 +325,141 @@ class ProductControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.price").value(0.01))
                 .andExpect(jsonPath("$.stock").value(1));
+    }
+
+    @Test
+    void shouldUpdateProductSuccessfully() throws Exception {
+        // Given
+        String requestBody = """
+                {
+                    "name": "Updated Gaming Mouse",
+                    "description": "Mouse actualizado para gaming",
+                    "price": 99.99,
+                    "stock": 25,
+                    "category": "Gaming Pro"
+                }
+                """;
+
+        ProductResponse expectedResponse = new ProductResponse(
+                1L,
+                "Updated Gaming Mouse",
+                "Mouse actualizado para gaming",
+                99.99,
+                25,
+                "Gaming Pro"
+        );
+
+        when(updateProductHandler.execute(any(UpdateProductCommand.class)))
+                .thenReturn(expectedResponse);
+
+        // When & Then
+        mockMvc.perform(put("/api/products/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.id").value(1L))
+                .andExpect(jsonPath("$.name").value("Updated Gaming Mouse"))
+                .andExpect(jsonPath("$.description").value("Mouse actualizado para gaming"))
+                .andExpect(jsonPath("$.price").value(99.99))
+                .andExpect(jsonPath("$.stock").value(25))
+                .andExpect(jsonPath("$.category").value("Gaming Pro"));
+    }
+
+    @Test
+    void shouldUpdateProductWithEmptyName() throws Exception {
+        // Given
+        String requestBody = """
+                {
+                    "name": "",
+                    "description": "Descripción válida",
+                    "price": 50.00,
+                    "stock": 10,
+                    "category": "General"
+                }
+                """;
+
+        ProductResponse expectedResponse = new ProductResponse(
+                1L,
+                "",
+                "Descripción válida",
+                50.00,
+                10,
+                "General"
+        );
+
+        when(updateProductHandler.execute(any(UpdateProductCommand.class)))
+                .thenReturn(expectedResponse);
+
+        // When & Then
+        mockMvc.perform(put("/api/products/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+                .andExpect(jsonPath("$.name").value(""));
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenUpdatePriceIsNegative() throws Exception {
+        // Given
+        String requestBody = """
+                {
+                    "name": "Valid Product",
+                    "description": "Descripción válida",
+                    "price": -10.00,
+                    "stock": 10,
+                    "category": "General"
+                }
+                """;
+
+        // When & Then
+        mockMvc.perform(put("/api/products/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldReturnBadRequestWhenUpdateStockIsNegative() throws Exception {
+        // Given
+        String requestBody = """
+                {
+                    "name": "Valid Product",
+                    "description": "Descripción válida",
+                    "price": 50.00,
+                    "stock": -5,
+                    "category": "General"
+                }
+                """;
+
+        // When & Then
+        mockMvc.perform(put("/api/products/1")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldHandleUpdateBusinessLogicException() throws Exception {
+        // Given
+        String requestBody = """
+                {
+                    "name": "Valid Product",
+                    "description": "Descripción válida",
+                    "price": 50.00,
+                    "stock": 10,
+                    "category": "General"
+                }
+                """;
+
+        when(updateProductHandler.execute(any(UpdateProductCommand.class)))
+                .thenThrow(new IllegalArgumentException("Product not found"));
+
+        // When & Then
+        mockMvc.perform(put("/api/products/999")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isBadRequest());
     }
 }

@@ -1,9 +1,12 @@
 package com.ecommerce.interfaces.http;
 
 import com.ecommerce.application.dto.requests.CreateProductRequest;
+import com.ecommerce.application.dto.requests.UpdateProductRequest;
 import com.ecommerce.application.dto.responses.ProductResponse;
 import com.ecommerce.application.usecase.CreateProductCommand;
 import com.ecommerce.application.usecase.CreateProductHandler;
+import com.ecommerce.application.usecase.UpdateProductCommand;
+import com.ecommerce.application.usecase.UpdateProductHandler;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -15,9 +18,11 @@ import org.springframework.web.bind.annotation.*;
 public class ProductController {
 
     private final CreateProductHandler createProductHandler;
+    private final UpdateProductHandler updateProductHandler;
 
-    public ProductController(CreateProductHandler createProductHandler) {
+    public ProductController(CreateProductHandler createProductHandler, UpdateProductHandler updateProductHandler) {
         this.createProductHandler = createProductHandler;
+        this.updateProductHandler = updateProductHandler;
     }
 
     @PostMapping
@@ -38,5 +43,27 @@ public class ProductController {
         System.out.println("=== RESPONSE CREATED ===");
         
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<ProductResponse> update(@PathVariable Long id, @Validated @RequestBody UpdateProductRequest request) {
+        System.out.println("=== UPDATE REQUEST RECEIVED ===");
+        System.out.println("Product ID: " + id);
+        System.out.println("Update data: " + request.getName());
+        
+        UpdateProductCommand command = new UpdateProductCommand(
+                id,
+                request.getName(),
+                request.getDescription(),
+                request.getPrice(),
+                request.getStock(),
+                request.getCategory()
+        );
+        
+        System.out.println("=== EXECUTING UPDATE HANDLER ===");
+        ProductResponse response = updateProductHandler.execute(command);
+        System.out.println("=== UPDATE RESPONSE CREATED ===");
+        
+        return ResponseEntity.ok(response);
     }
 }

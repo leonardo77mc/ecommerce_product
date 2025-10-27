@@ -9,14 +9,16 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.MessageSource;
 
-import java.math.BigDecimal;
+import java.util.Locale;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -25,6 +27,9 @@ class CreateProductHandlerTest {
 
     @Mock
     private ProductRepository productRepository;
+
+    @Mock
+    private MessageSource messageSource;
 
     @InjectMocks
     private CreateProductHandler createProductHandler;
@@ -36,7 +41,7 @@ class CreateProductHandlerTest {
         validCommand = new CreateProductCommand(
                 "Laptop Gaming",
                 "Laptop para gaming de alta gama",
-                new BigDecimal("1500.00"),
+                1500.00,
                 10,
                 "Electronics"
         );
@@ -49,11 +54,11 @@ class CreateProductHandlerTest {
         
         Product savedProduct = new Product(
                 1L,
-                validCommand.name(),
-                validCommand.description(),
-                validCommand.price(),
-                validCommand.stock(),
-                validCommand.category()
+                validCommand.getName(),
+                validCommand.getDescription(),
+                validCommand.getPrice(),
+                validCommand.getStock(),
+                validCommand.getCategory()
         );
         when(productRepository.save(any(Product.class))).thenReturn(savedProduct);
 
@@ -62,12 +67,12 @@ class CreateProductHandlerTest {
 
         // Then
         assertThat(response).isNotNull();
-        assertThat(response.id()).isEqualTo(1L);
-        assertThat(response.name()).isEqualTo("Laptop Gaming");
-        assertThat(response.description()).isEqualTo("Laptop para gaming de alta gama");
-        assertThat(response.price()).isEqualTo(new BigDecimal("1500.00"));
-        assertThat(response.stock()).isEqualTo(10);
-        assertThat(response.category()).isEqualTo("Electronics");
+        assertThat(response.getId()).isEqualTo(1L);
+        assertThat(response.getName()).isEqualTo("Laptop Gaming");
+        assertThat(response.getDescription()).isEqualTo("Laptop para gaming de alta gama");
+        assertThat(response.getPrice()).isEqualTo(1500.00);
+        assertThat(response.getStock()).isEqualTo(10);
+        assertThat(response.getCategory()).isEqualTo("Electronics");
 
         verify(productRepository).existsByName("Laptop Gaming");
         verify(productRepository).save(any(Product.class));
@@ -77,6 +82,10 @@ class CreateProductHandlerTest {
     void shouldThrowExceptionWhenProductNameAlreadyExists() {
         // Given
         when(productRepository.existsByName("Laptop Gaming")).thenReturn(true);
+        when(messageSource.getMessage(eq("business.product.name.exists"), 
+                                    eq(new Object[]{"Laptop Gaming"}), 
+                                    any(Locale.class)))
+                .thenReturn("Ya existe un producto con el nombre: Laptop Gaming");
 
         // When & Then
         assertThatThrownBy(() -> createProductHandler.execute(validCommand))
@@ -92,7 +101,7 @@ class CreateProductHandlerTest {
         CreateProductCommand minimalCommand = new CreateProductCommand(
                 "Producto Básico",
                 "Descripción mínima",
-                new BigDecimal("10.00"),
+                10.00,
                 1,
                 "General"
         );
@@ -101,11 +110,11 @@ class CreateProductHandlerTest {
         
         Product savedProduct = new Product(
                 2L,
-                minimalCommand.name(),
-                minimalCommand.description(),
-                minimalCommand.price(),
-                minimalCommand.stock(),
-                minimalCommand.category()
+                minimalCommand.getName(),
+                minimalCommand.getDescription(),
+                minimalCommand.getPrice(),
+                minimalCommand.getStock(),
+                minimalCommand.getCategory()
         );
         when(productRepository.save(any(Product.class))).thenReturn(savedProduct);
 
@@ -114,10 +123,10 @@ class CreateProductHandlerTest {
 
         // Then
         assertThat(response).isNotNull();
-        assertThat(response.id()).isEqualTo(2L);
-        assertThat(response.name()).isEqualTo("Producto Básico");
-        assertThat(response.price()).isEqualTo(new BigDecimal("10.00"));
-        assertThat(response.stock()).isEqualTo(1);
+        assertThat(response.getId()).isEqualTo(2L);
+        assertThat(response.getName()).isEqualTo("Producto Básico");
+        assertThat(response.getPrice()).isEqualTo(10.00);
+        assertThat(response.getStock()).isEqualTo(1);
     }
 
     @Test
@@ -126,7 +135,7 @@ class CreateProductHandlerTest {
         CreateProductCommand zeroStockCommand = new CreateProductCommand(
                 "Producto Sin Stock",
                 "Producto temporalmente sin stock",
-                new BigDecimal("25.99"),
+                25.99,
                 0,
                 "General"
         );
@@ -135,11 +144,11 @@ class CreateProductHandlerTest {
         
         Product savedProduct = new Product(
                 3L,
-                zeroStockCommand.name(),
-                zeroStockCommand.description(),
-                zeroStockCommand.price(),
-                zeroStockCommand.stock(),
-                zeroStockCommand.category()
+                zeroStockCommand.getName(),
+                zeroStockCommand.getDescription(),
+                zeroStockCommand.getPrice(),
+                zeroStockCommand.getStock(),
+                zeroStockCommand.getCategory()
         );
         when(productRepository.save(any(Product.class))).thenReturn(savedProduct);
 
@@ -148,7 +157,7 @@ class CreateProductHandlerTest {
 
         // Then
         assertThat(response).isNotNull();
-        assertThat(response.stock()).isEqualTo(0);
+        assertThat(response.getStock()).isEqualTo(0);
     }
 
     @Test
@@ -157,12 +166,16 @@ class CreateProductHandlerTest {
         CreateProductCommand upperCaseCommand = new CreateProductCommand(
                 "LAPTOP GAMING",
                 "Mismo producto en mayúsculas",
-                new BigDecimal("1500.00"),
+                1500.00,
                 5,
                 "Electronics"
         );
         
         when(productRepository.existsByName("LAPTOP GAMING")).thenReturn(true);
+        when(messageSource.getMessage(eq("business.product.name.exists"), 
+                                    eq(new Object[]{"LAPTOP GAMING"}), 
+                                    any(Locale.class)))
+                .thenReturn("Ya existe un producto con el nombre: LAPTOP GAMING");
 
         // When & Then
         assertThatThrownBy(() -> createProductHandler.execute(upperCaseCommand))

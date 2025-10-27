@@ -10,12 +10,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.math.BigDecimal;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -37,7 +35,7 @@ class ProductRepositoryJpaAdapterTest {
                 null,
                 "Smartphone",
                 "Smartphone de última generación",
-                new BigDecimal("899.99"),
+                899.99,
                 25,
                 "Electronics"
         );
@@ -46,7 +44,7 @@ class ProductRepositoryJpaAdapterTest {
         productEntity.setId(1L);
         productEntity.setName("Smartphone");
         productEntity.setDescription("Smartphone de última generación");
-        productEntity.setPrice(new BigDecimal("899.99"));
+        productEntity.setPrice(899.99);
         productEntity.setStock(25);
         productEntity.setCategory("Electronics");
     }
@@ -64,7 +62,7 @@ class ProductRepositoryJpaAdapterTest {
         assertThat(savedProduct.id()).isEqualTo(1L);
         assertThat(savedProduct.name()).isEqualTo("Smartphone");
         assertThat(savedProduct.description()).isEqualTo("Smartphone de última generación");
-        assertThat(savedProduct.price()).isEqualTo(new BigDecimal("899.99"));
+        assertThat(savedProduct.price()).isEqualTo(899.99);
         assertThat(savedProduct.stock()).isEqualTo(25);
         assertThat(savedProduct.category()).isEqualTo("Electronics");
 
@@ -84,7 +82,7 @@ class ProductRepositoryJpaAdapterTest {
         assertThat(foundProduct.get().id()).isEqualTo(1L);
         assertThat(foundProduct.get().name()).isEqualTo("Smartphone");
         assertThat(foundProduct.get().description()).isEqualTo("Smartphone de última generación");
-        assertThat(foundProduct.get().price()).isEqualTo(new BigDecimal("899.99"));
+        assertThat(foundProduct.get().price()).isEqualTo(899.99);
         assertThat(foundProduct.get().stock()).isEqualTo(25);
         assertThat(foundProduct.get().category()).isEqualTo("Electronics");
 
@@ -137,7 +135,7 @@ class ProductRepositoryJpaAdapterTest {
                 5L,
                 "Tablet",
                 "Tablet para trabajo",
-                new BigDecimal("450.00"),
+                450.00,
                 15,
                 "Electronics"
         );
@@ -146,7 +144,7 @@ class ProductRepositoryJpaAdapterTest {
         expectedEntity.setId(5L);
         expectedEntity.setName("Tablet");
         expectedEntity.setDescription("Tablet para trabajo");
-        expectedEntity.setPrice(new BigDecimal("450.00"));
+        expectedEntity.setPrice(450.00);
         expectedEntity.setStock(15);
         expectedEntity.setCategory("Electronics");
 
@@ -159,7 +157,7 @@ class ProductRepositoryJpaAdapterTest {
         assertThat(savedProduct.id()).isEqualTo(5L);
         assertThat(savedProduct.name()).isEqualTo("Tablet");
         assertThat(savedProduct.description()).isEqualTo("Tablet para trabajo");
-        assertThat(savedProduct.price()).isEqualTo(new BigDecimal("450.00"));
+        assertThat(savedProduct.price()).isEqualTo(450.00);
         assertThat(savedProduct.stock()).isEqualTo(15);
         assertThat(savedProduct.category()).isEqualTo("Electronics");
     }
@@ -171,7 +169,7 @@ class ProductRepositoryJpaAdapterTest {
                 null,
                 "Headphones",
                 "Auriculares inalámbricos",
-                new BigDecimal("199.99"),
+                199.99,
                 50,
                 "Audio"
         );
@@ -180,7 +178,7 @@ class ProductRepositoryJpaAdapterTest {
         savedEntity.setId(10L);
         savedEntity.setName("Headphones");
         savedEntity.setDescription("Auriculares inalámbricos");
-        savedEntity.setPrice(new BigDecimal("199.99"));
+        savedEntity.setPrice(199.99);
         savedEntity.setStock(50);
         savedEntity.setCategory("Audio");
 
@@ -201,7 +199,7 @@ class ProductRepositoryJpaAdapterTest {
                 null,
                 "Out of Stock Item",
                 "Producto sin stock",
-                new BigDecimal("99.99"),
+                99.99,
                 0,
                 "General"
         );
@@ -210,7 +208,7 @@ class ProductRepositoryJpaAdapterTest {
         zeroStockEntity.setId(11L);
         zeroStockEntity.setName("Out of Stock Item");
         zeroStockEntity.setDescription("Producto sin stock");
-        zeroStockEntity.setPrice(new BigDecimal("99.99"));
+        zeroStockEntity.setPrice(99.99);
         zeroStockEntity.setStock(0);
         zeroStockEntity.setCategory("General");
 

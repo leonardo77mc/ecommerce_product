@@ -20,11 +20,6 @@ public class ProductController {
         this.createProductHandler = createProductHandler;
     }
 
-    @GetMapping("/health")
-    public ResponseEntity<String> health() {
-        return ResponseEntity.ok("API is working!");
-    }
-
     @PostMapping
     public ResponseEntity<ProductResponse> create(@Validated @RequestBody CreateProductRequest request) {
         System.out.println("=== REQUEST RECEIVED ===");

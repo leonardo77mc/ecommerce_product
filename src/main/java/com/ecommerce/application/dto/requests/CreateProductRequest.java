@@ -1,25 +1,43 @@
 package com.ecommerce.application.dto.requests;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
+@Schema(description = "#{messageSource.getMessage('schema.create.request.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}")
 public class CreateProductRequest {
-    @NotBlank
+    
+    @Schema(description = "#{messageSource.getMessage('field.product.name.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+            example = "#{messageSource.getMessage('example.product.name', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+            required = true)
+    @NotBlank(message = "{validation.product.name.required}")
     private String name;
 
+    @Schema(description = "#{messageSource.getMessage('field.product.description.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+            example = "#{messageSource.getMessage('example.product.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}")
+    @NotBlank(message = "{validation.product.description.required}")
     private String description;
 
-    @NotNull
-    @Positive
+    @Schema(description = "#{messageSource.getMessage('field.product.price.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+            example = "#{messageSource.getMessage('example.product.price', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+            required = true)
+    @NotNull(message = "{validation.product.price.positive}")
+    @Positive(message = "{validation.product.price.positive}")
     private Double price;
 
-    @NotNull
-    @Min(0)
+    @Schema(description = "#{messageSource.getMessage('field.product.stock.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+            example = "#{messageSource.getMessage('example.product.stock', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+            required = true)
+    @NotNull(message = "{validation.product.stock.min}")
+    @Min(value = 0, message = "{validation.product.stock.min}")
     private Integer stock;
 
-    @NotBlank
+    @Schema(description = "#{messageSource.getMessage('field.product.category.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+            example = "#{messageSource.getMessage('example.product.category', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+            required = true)
+    @NotBlank(message = "{validation.product.category.required}")
     private String category;
 
     public String getName() { return name; }

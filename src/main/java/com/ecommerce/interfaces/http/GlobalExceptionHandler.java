@@ -1,5 +1,8 @@
 package com.ecommerce.interfaces.http;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+import org.springframework.context.MessageSource;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -14,12 +17,21 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    private final MessageSource messageSource;
+
+    public GlobalExceptionHandler(MessageSource messageSource) {
+        this.messageSource = messageSource;
+    }
+
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> handleIllegalArgumentException(IllegalArgumentException ex) {
+        String errorType = messageSource.getMessage("error.type.business.logic", 
+                                                   null, 
+                                                   LocaleContextHolder.getLocale());
         ErrorResponse errorResponse = new ErrorResponse(
                 LocalDateTime.now(),
                 HttpStatus.BAD_REQUEST.value(),
-                "Bad Request",
+                errorType,
                 ex.getMessage()
         );
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
@@ -37,10 +49,13 @@ public class GlobalExceptionHandler {
             message.append(errorMessage);
         });
 
+        String errorType = messageSource.getMessage("error.type.validation.failed", 
+                                                   null, 
+                                                   LocaleContextHolder.getLocale());
         ErrorResponse errorResponse = new ErrorResponse(
                 LocalDateTime.now(),
                 HttpStatus.BAD_REQUEST.value(),
-                "Validation Failed",
+                errorType,
                 message.toString()
         );
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponse);
@@ -48,19 +63,38 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGenericException(Exception ex) {
+        String errorType = messageSource.getMessage("error.type.internal.server", 
+                                                   null, 
+                                                   LocaleContextHolder.getLocale());
+        String errorMessage = messageSource.getMessage("error.message.internal.server", 
+                                                      null, 
+                                                      LocaleContextHolder.getLocale());
         ErrorResponse errorResponse = new ErrorResponse(
                 LocalDateTime.now(),
                 HttpStatus.INTERNAL_SERVER_ERROR.value(),
-                "Internal Server Error",
-                "Ha ocurrido un error interno del servidor"
+                errorType,
+                errorMessage
         );
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(errorResponse);
     }
 
+    @Schema(description = "#{messageSource.getMessage('schema.error.response.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}")
     public static class ErrorResponse {
+        
+        @Schema(description = "#{messageSource.getMessage('field.error.timestamp.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+                example = "#{messageSource.getMessage('example.error.timestamp', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}")
         private LocalDateTime timestamp;
+        
+        @Schema(description = "#{messageSource.getMessage('field.error.status.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+                example = "400")
         private int status;
+        
+        @Schema(description = "#{messageSource.getMessage('field.error.error.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+                example = "Validation Failed")
         private String error;
+        
+        @Schema(description = "#{messageSource.getMessage('field.error.message.description', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}", 
+                example = "#{messageSource.getMessage('example.error.message', null, T(org.springframework.context.i18n.LocaleContextHolder).getLocale())}")
         private String message;
 
         public ErrorResponse(LocalDateTime timestamp, int status, String error, String message) {
